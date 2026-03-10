@@ -1,0 +1,1083 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}{{ profile_user.username }} - Instagram Clone{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-container {
+        max-width: 935px;
+        margin: 0 auto;
+    }
+
+    .profile-header {
+        display: flex;
+        gap: 80px;
+        padding: 40px 0;
+        border-bottom: 1px solid #dbdbdb;
+        margin-bottom: 40px;
+    }
+
+    .profile-picture-large {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 1px solid #dbdbdb;
+    }
+
+    .profile-info {
+        flex: 1;
+    }
+
+    .profile-username-row {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+
+    .profile-username {
+        font-size: 28px;
+        font-weight: 300;
+    }
+
+    .btn-follow {
+        padding: 8px 24px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 14px;
+        transition: all 0.2s;
+    }
+
+    .btn-follow-primary {
+        background-color: #0095f6;
+        color: white;
+    }
+
+    .btn-follow-primary:hover {
+        background-color: #1877f2;
+    }
+
+    .btn-follow-secondary {
+        background-color: #efefef;
+        color: #262626;
+    }
+
+    .btn-edit {
+        padding: 8px 24px;
+        background-color: #efefef;
+        color: #262626;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 14px;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+
+    .btn-edit:hover {
+        background-color: #dbdbdb;
+    }
+
+    .btn-message {
+        padding: 8px 24px;
+        background-color: #efefef;
+        color: #262626;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 14px;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+
+    .btn-message:hover {
+        background-color: #dbdbdb;
+    }
+
+    .profile-stats {
+        display: flex;
+        gap: 40px;
+        margin-bottom: 20px;
+    }
+
+    .stat {
+        font-size: 16px;
+    }
+
+    .stat-value {
+        font-weight: 600;
+    }
+
+    .profile-bio {
+        font-size: 16px;
+        line-height: 1.5;
+        white-space: pre-wrap;
+    }
+
+    .posts-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 28px;
+    }
+
+    .post-card {
+        background-color: white;
+        border: 1px solid #dbdbdb;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .post-image-container {
+        position: relative;
+        padding-bottom: 100%;
+        overflow: hidden;
+        cursor: pointer;
+        background-color: #000;
+    }
+
+    .post-image-container img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s;
+    }
+
+    .post-image-container:hover img {
+        transform: scale(1.0);
+    }
+
+    .post-details {
+        padding: 12px 16px;
+    }
+
+    .post-actions-row {
+        display: flex;
+        gap: 16px;
+        margin-bottom: 8px;
+    }
+
+    .post-action-btn {
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 22px;
+        color: #262626;
+        transition: all 0.2s;
+        padding: 0;
+    }
+
+    .post-action-btn:hover {
+        opacity: 0.5;
+    }
+
+    .post-action-btn.liked {
+        color: #ed4956;
+    }
+
+    .post-likes {
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 6px;
+    }
+
+    .post-caption {
+        font-size: 14px;
+        margin-bottom: 6px;
+        line-height: 1.4;
+    }
+
+    .post-caption-username {
+        font-weight: 600;
+        margin-right: 6px;
+    }
+
+    .post-caption-text {
+        color: #262626;
+    }
+
+    .post-time {
+        font-size: 12px;
+        color: #8e8e8e;
+        text-transform: uppercase;
+    }
+
+    .no-posts {
+        text-align: center;
+        padding: 60px 20px;
+        color: #8e8e8e;
+    }
+
+    /* Modal Styles */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 2000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.9);
+        animation: fadeIn 0.3s;
+    }
+
+    .modal-content {
+        position: relative;
+        margin: 2% auto;
+        max-width: 1200px;
+        height: 90vh;
+        display: flex;
+        background-color: white;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .modal-image-section {
+        flex: 1.5;
+        background-color: black;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-image {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+    }
+
+    .modal-details-section {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        background-color: white;
+    }
+
+    .modal-header {
+        padding: 16px;
+        border-bottom: 1px solid #efefef;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .modal-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .modal-username {
+        font-weight: 600;
+        font-size: 14px;
+        text-decoration: none;
+        color: #262626;
+    }
+
+    .modal-comments {
+        flex: 1;
+        overflow-y: auto;
+        padding: 16px;
+    }
+
+    .modal-caption {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .comment-item {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .comment-username {
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .comment-text {
+        font-size: 14px;
+    }
+
+    .modal-actions {
+        border-top: 1px solid #efefef;
+        padding: 12px 16px;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 16px;
+        margin-bottom: 8px;
+    }
+
+    .action-btn {
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 24px;
+        color: #262626;
+        transition: all 0.2s;
+    }
+
+    .action-btn:hover {
+        opacity: 0.5;
+    }
+
+    .action-btn.liked {
+        color: #ed4956;
+    }
+
+    .likes-count {
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .post-time {
+        font-size: 10px;
+        color: #8e8e8e;
+        text-transform: uppercase;
+    }
+
+    .add-comment {
+        border-top: 1px solid #efefef;
+        padding: 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .comment-input {
+        flex: 1;
+        border: none;
+        outline: none;
+        font-size: 14px;
+    }
+
+    .comment-btn {
+        background: none;
+        border: none;
+        color: #0095f6;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 14px;
+    }
+
+    .comment-btn:disabled {
+        opacity: 0.3;
+        cursor: default;
+    }
+
+    .close-modal {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        color: white;
+        font-size: 32px;
+        cursor: pointer;
+        z-index: 2001;
+        background: rgba(0, 0, 0, 0.5);
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+    }
+
+    .close-modal:hover {
+        background: rgba(0, 0, 0, 0.8);
+    }
+
+    @media (max-width: 768px) {
+        .profile-header {
+            gap: 30px;
+        }
+        
+        .profile-picture-large {
+            width: 100px;
+            height: 100px;
+        }
+        
+        .profile-username {
+            font-size: 24px;
+        }
+        
+        .posts-grid {
+            grid-template-columns: repeat(1, 1fr);
+            gap: 20px;
+        }
+
+        .modal-content {
+            flex-direction: column;
+            height: 100vh;
+            margin: 0;
+            border-radius: 0;
+        }
+
+        .modal-image-section {
+            flex: 1;
+        }
+
+        .modal-details-section {
+            flex: 1;
+        }
+    }
+
+    /* Followers/Following Modal */
+    .followers-modal {
+        display: none;
+        position: fixed;
+        z-index: 3000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.65);
+        animation: fadeIn 0.2s;
+    }
+
+    .followers-modal-content {
+        position: relative;
+        margin: 5% auto;
+        max-width: 400px;
+        background-color: white;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .followers-modal-header {
+        padding: 16px;
+        border-bottom: 1px solid #dbdbdb;
+        text-align: center;
+        font-weight: 600;
+        font-size: 16px;
+        position: relative;
+    }
+
+    .close-followers-modal {
+        position: absolute;
+        right: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        font-size: 24px;
+        color: #8e8e8e;
+    }
+
+    .close-followers-modal:hover {
+        color: #262626;
+    }
+
+    .followers-list {
+        max-height: 400px;
+        overflow-y: auto;
+    }
+
+    .follower-item {
+        display: flex;
+        align-items: center;
+        padding: 12px 16px;
+        gap: 12px;
+        transition: background-color 0.2s;
+    }
+
+    .follower-item:hover {
+        background-color: #fafafa;
+    }
+
+    .follower-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 1px solid #dbdbdb;
+    }
+
+    .follower-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .follower-username {
+        font-weight: 600;
+        font-size: 14px;
+        color: #262626;
+        text-decoration: none;
+        display: block;
+        margin-bottom: 2px;
+    }
+
+    .follower-username:hover {
+        text-decoration: underline;
+    }
+
+    .follower-bio {
+        font-size: 14px;
+        color: #8e8e8e;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .follower-follow-btn {
+        padding: 6px 16px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 14px;
+        transition: all 0.2s;
+    }
+
+    .follower-follow-btn.follow {
+        background-color: #0095f6;
+        color: white;
+    }
+
+    .follower-follow-btn.follow:hover {
+        background-color: #1877f2;
+    }
+
+    .follower-follow-btn.following {
+        background-color: #efefef;
+        color: #262626;
+    }
+
+    .follower-follow-btn.following:hover {
+        background-color: #dbdbdb;
+    }
+
+    .no-followers {
+        text-align: center;
+        padding: 40px 20px;
+        color: #8e8e8e;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <div class="profile-header">
+        <img src="{% if profile.profile_picture %}{{ profile.profile_picture.url }}{% else %}/media/profiles/default.jpg{% endif %}" 
+             alt="{{ profile_user.username }}" class="profile-picture-large">
+        
+        <div class="profile-info">
+            <div class="profile-username-row">
+                <h2 class="profile-username">{{ profile_user.username }}</h2>
+                
+                {% if user == profile_user %}
+                    <a href="{% url 'edit_profile' %}" class="btn-edit">Edit Profile</a>
+                {% else %}
+                    <button class="btn-follow {% if is_following %}btn-follow-secondary{% else %}btn-follow-primary{% endif %}" 
+                            id="followBtn" data-username="{{ profile_user.username }}">
+                        {% if is_following %}Following{% else %}Follow{% endif %}
+                    </button>
+                    <a href="{% url 'chat' profile_user.username %}" class="btn-message">Message</a>
+                {% endif %}
+            </div>
+            
+            <div class="profile-stats">
+                <div class="stat">
+                    <span class="stat-value">{{ posts_count }}</span> posts
+                </div>
+                <div class="stat" style="cursor: pointer;" id="followersBtn">
+                    <span class="stat-value" id="followersCount">{{ followers }}</span> followers
+                </div>
+                <div class="stat" style="cursor: pointer;" id="followingBtn">
+                    <span class="stat-value">{{ following }}</span> following
+                </div>
+            </div>
+            
+            {% if profile.bio %}
+            <div class="profile-bio">{{ profile.bio }}</div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="posts-grid">
+        {% if posts %}
+            {% for post in posts %}
+            <div class="post-card">
+                <div class="post-image-container" data-post-id="{{ post.id }}" 
+                     data-image="{{ post.image.url }}"
+                     data-caption="{{ post.caption }}"
+                     data-username="{{ post.user.username }}"
+                     data-avatar="{% if post.user.profile.profile_picture %}{{ post.user.profile.profile_picture.url }}{% else %}/media/profiles/default.jpg{% endif %}"
+                     data-likes="{{ post.likes_count }}"
+                     data-time="{{ post.created_at|timesince }}"
+                     data-user-liked="{% if user in post.like_set.all %}true{% else %}false{% endif %}">
+                    <img src="{{ post.image.url }}" alt="Post">
+                </div>
+                
+                <div class="post-details">
+                    <div class="post-actions-row">
+                        <button class="post-action-btn like-btn-grid {% if user in post.like_set.all %}liked{% endif %}" 
+                                data-post-id="{{ post.id }}">
+                            <i class="{% if user in post.like_set.all %}fas{% else %}far{% endif %} fa-heart"></i>
+                        </button>
+                        <button class="post-action-btn comment-btn-grid" data-post-id="{{ post.id }}">
+                            <i class="far fa-comment"></i>
+                        </button>
+                        <button class="post-action-btn share-btn-grid" data-post-id="{{ post.id }}">
+                            <i class="far fa-paper-plane"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="post-likes" id="post-likes-{{ post.id }}">
+                        {{ post.likes_count }} {% if post.likes_count == 1 %}like{% else %}likes{% endif %}
+                    </div>
+                    
+                    {% if post.caption %}
+                    <div class="post-caption">
+                        <span class="post-caption-username">{{ post.user.username }}</span>
+                        <span class="post-caption-text">{{ post.caption }}</span>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="post-time">{{ post.created_at|date:"F j, Y" }} at {{ post.created_at|time:"g:i A" }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-posts" style="grid-column: 1 / -1;">
+                <i class="far fa-images" style="font-size: 48px; margin-bottom: 20px; display: block;"></i>
+                <h3>No Posts Yet</h3>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Post Modal -->
+<div id="postModal" class="modal">
+    <span class="close-modal">&times;</span>
+    <div class="modal-content">
+        <div class="modal-image-section">
+            <img id="modalImage" class="modal-image" src="" alt="Post">
+        </div>
+        <div class="modal-details-section">
+            <div class="modal-header">
+                <img id="modalAvatar" class="modal-avatar" src="" alt="User">
+                <a href="#" id="modalUsername" class="modal-username"></a>
+            </div>
+            <div class="modal-comments" id="modalComments">
+                <!-- Comments will be loaded here -->
+            </div>
+            <div class="modal-actions">
+                <div class="action-buttons">
+                    <button class="action-btn like-btn" id="modalLikeBtn">
+                        <i class="far fa-heart"></i>
+                    </button>
+                    <button class="action-btn">
+                        <i class="far fa-comment"></i>
+                    </button>
+                    <button class="action-btn" id="shareBtn">
+                        <i class="far fa-paper-plane"></i>
+                    </button>
+                </div>
+                <div class="likes-count" id="modalLikesCount">0 likes</div>
+                <div class="post-time" id="modalPostTime"></div>
+            </div>
+            <div class="add-comment">
+                <input type="text" class="comment-input" id="modalCommentInput" placeholder="Add a comment...">
+                <button class="comment-btn" id="modalCommentBtn" disabled>Post</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Followers/Following Modal -->
+<div id="followersModal" class="followers-modal">
+    <div class="followers-modal-content">
+        <div class="followers-modal-header">
+            <span id="followersModalTitle">Followers</span>
+            <span class="close-followers-modal">&times;</span>
+        </div>
+        <div class="followers-list" id="followersList">
+            <!-- Followers/Following will be loaded here -->
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    let currentPostId = null;
+
+    // Like button in grid
+    $('.like-btn-grid').click(function(e) {
+        e.stopPropagation();
+        const btn = $(this);
+        const postId = btn.data('post-id');
+        
+        $.ajax({
+            url: `/like/${postId}/`,
+            type: 'GET',
+            success: function(data) {
+                const icon = btn.find('i');
+                if (data.liked) {
+                    icon.removeClass('far').addClass('fas');
+                    btn.addClass('liked');
+                } else {
+                    icon.removeClass('fas').addClass('far');
+                    btn.removeClass('liked');
+                }
+                $(`#post-likes-${postId}`).text(`${data.likes_count} ${data.likes_count === 1 ? 'like' : 'likes'}`);
+            }
+        });
+    });
+
+    // Comment button in grid - opens modal
+    $('.comment-btn-grid').click(function(e) {
+        e.stopPropagation();
+        const postId = $(this).data('post-id');
+        $(`.post-image-container[data-post-id="${postId}"]`).click();
+    });
+
+    // Share button in grid
+    $('.share-btn-grid').click(function(e) {
+        e.stopPropagation();
+        const postId = $(this).data('post-id');
+        const postUrl = window.location.origin + '/post/' + postId + '/';
+        
+        if (navigator.share) {
+            navigator.share({
+                title: 'Check out this post!',
+                url: postUrl
+            });
+        } else {
+            navigator.clipboard.writeText(postUrl).then(function() {
+                alert('Link copied to clipboard!');
+            });
+        }
+    });
+
+    // Follow button
+    $('#followBtn').click(function() {
+        const btn = $(this);
+        const username = btn.data('username');
+        
+        $.ajax({
+            url: `/follow/${username}/`,
+            type: 'GET',
+            success: function(data) {
+                if (data.following) {
+                    btn.text('Following');
+                    btn.removeClass('btn-follow-primary').addClass('btn-follow-secondary');
+                } else {
+                    btn.text('Follow');
+                    btn.removeClass('btn-follow-secondary').addClass('btn-follow-primary');
+                }
+                $('#followersCount').text(data.followers_count);
+            }
+        });
+    });
+
+    // Open post modal
+    $('.post-image-container').click(function() {
+        currentPostId = $(this).data('post-id');
+        const image = $(this).data('image');
+        const caption = $(this).data('caption');
+        const username = $(this).data('username');
+        const avatar = $(this).data('avatar');
+        const likes = $(this).data('likes');
+        const time = $(this).data('time');
+        const userLiked = $(this).data('user-liked');
+
+        // Set modal content
+        $('#modalImage').attr('src', image);
+        $('#modalAvatar').attr('src', avatar);
+        $('#modalUsername').text(username).attr('href', `/profile/${username}/`);
+        $('#modalLikesCount').text(`${likes} likes`);
+        $('#modalPostTime').text(`${time} ago`);
+
+        // Set like button state
+        if (userLiked) {
+            $('#modalLikeBtn i').removeClass('far').addClass('fas').parent().addClass('liked');
+        } else {
+            $('#modalLikeBtn i').removeClass('fas').addClass('far').parent().removeClass('liked');
+        }
+
+        // Load caption
+        let commentsHtml = '';
+        if (caption) {
+            commentsHtml += `
+                <div class="modal-caption">
+                    <img src="${avatar}" class="modal-avatar" alt="${username}">
+                    <div>
+                        <span class="comment-username">${username}</span>
+                        <span class="comment-text">${caption}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Load comments via AJAX
+        $.ajax({
+            url: `/get-comments/${currentPostId}/`,
+            type: 'GET',
+            success: function(data) {
+                if (data.comments) {
+                    data.comments.forEach(comment => {
+                        commentsHtml += `
+                            <div class="comment-item">
+                                <img src="${comment.avatar}" class="modal-avatar" alt="${comment.username}">
+                                <div>
+                                    <span class="comment-username">${comment.username}</span>
+                                    <span class="comment-text">${comment.text}</span>
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+                $('#modalComments').html(commentsHtml);
+            },
+            error: function() {
+                $('#modalComments').html(commentsHtml);
+            }
+        });
+
+        $('#postModal').fadeIn(300);
+    });
+
+    // Close modal
+    $('.close-modal, .modal').click(function(e) {
+        if (e.target === this) {
+            $('#postModal').fadeOut(300);
+        }
+    });
+
+    // Like button in modal
+    $('#modalLikeBtn').click(function() {
+        const btn = $(this);
+        
+        $.ajax({
+            url: `/like/${currentPostId}/`,
+            type: 'GET',
+            success: function(data) {
+                const icon = btn.find('i');
+                if (data.liked) {
+                    icon.removeClass('far').addClass('fas');
+                    btn.addClass('liked');
+                } else {
+                    icon.removeClass('fas').addClass('far');
+                    btn.removeClass('liked');
+                }
+                $('#modalLikesCount').text(`${data.likes_count} likes`);
+                
+                // Update grid post details
+                $(`#post-likes-${currentPostId}`).text(`${data.likes_count} ${data.likes_count === 1 ? 'like' : 'likes'}`);
+                $(`.like-btn-grid[data-post-id="${currentPostId}"] i`).removeClass('far fas').addClass(data.liked ? 'fas' : 'far');
+                $(`.like-btn-grid[data-post-id="${currentPostId}"]`).toggleClass('liked', data.liked);
+            }
+        });
+    });
+
+    // Comment input
+    $('#modalCommentInput').on('input', function() {
+        const btn = $('#modalCommentBtn');
+        if ($(this).val().trim()) {
+            btn.prop('disabled', false);
+        } else {
+            btn.prop('disabled', true);
+        }
+    });
+
+    // Post comment
+    $('#modalCommentBtn').click(function() {
+        const input = $('#modalCommentInput');
+        const commentText = input.val().trim();
+        
+        if (!commentText) return;
+        
+        $.ajax({
+            url: `/comment/${currentPostId}/`,
+            type: 'POST',
+            data: {
+                comment: commentText,
+                csrfmiddlewaretoken: '{{ csrf_token }}'
+            },
+            success: function(data) {
+                if (data.success) {
+                    const commentHtml = `
+                        <div class="comment-item">
+                            <img src="{% if user.profile.profile_picture %}{{ user.profile.profile_picture.url }}{% else %}/media/profiles/default.jpg{% endif %}" class="modal-avatar" alt="{{ user.username }}">
+                            <div>
+                                <span class="comment-username">${data.username}</span>
+                                <span class="comment-text">${data.comment}</span>
+                            </div>
+                        </div>
+                    `;
+                    $('#modalComments').append(commentHtml);
+                    input.val('');
+                    $('#modalCommentBtn').prop('disabled', true);
+                    
+                    // Scroll to bottom
+                    $('#modalComments').scrollTop($('#modalComments')[0].scrollHeight);
+                }
+            }
+        });
+    });
+
+    // Share button
+    $('#shareBtn').click(function() {
+        const postUrl = window.location.origin + '/post/' + currentPostId + '/';
+        
+        if (navigator.share) {
+            navigator.share({
+                title: 'Check out this post!',
+                url: postUrl
+            });
+        } else {
+            // Fallback: copy to clipboard
+            navigator.clipboard.writeText(postUrl).then(function() {
+                alert('Link copied to clipboard!');
+            });
+        }
+    });
+
+    // Enter key to post comment
+    $('#modalCommentInput').keypress(function(e) {
+        if (e.which === 13 && !$('#modalCommentBtn').prop('disabled')) {
+            $('#modalCommentBtn').click();
+        }
+    });
+
+    // Followers button
+    $('#followersBtn').click(function() {
+        $('#followersModalTitle').text('Followers');
+        loadFollowers();
+        $('#followersModal').fadeIn(300);
+    });
+
+    // Following button
+    $('#followingBtn').click(function() {
+        $('#followersModalTitle').text('Following');
+        loadFollowing();
+        $('#followersModal').fadeIn(300);
+    });
+
+    // Close followers modal
+    $('.close-followers-modal, .followers-modal').click(function(e) {
+        if (e.target === this) {
+            $('#followersModal').fadeOut(300);
+        }
+    });
+
+    // Load followers
+    function loadFollowers() {
+        $('#followersList').html('<div style="text-align: center; padding: 20px;"><i class="fas fa-spinner fa-spin"></i> Loading...</div>');
+        
+        $.ajax({
+            url: `/profile/{{ profile_user.username }}/followers/`,
+            type: 'GET',
+            success: function(data) {
+                if (data.followers && data.followers.length > 0) {
+                    let html = '';
+                    data.followers.forEach(function(follower) {
+                        html += `
+                            <div class="follower-item">
+                                <a href="/profile/${follower.username}/">
+                                    <img src="${follower.avatar}" class="follower-avatar" alt="${follower.username}">
+                                </a>
+                                <div class="follower-info">
+                                    <a href="/profile/${follower.username}/" class="follower-username">${follower.username}</a>
+                                    <div class="follower-bio">${follower.bio || ''}</div>
+                                </div>
+                                ${!follower.is_self ? `
+                                    <button class="follower-follow-btn ${follower.is_following ? 'following' : 'follow'}" 
+                                            data-username="${follower.username}">
+                                        ${follower.is_following ? 'Following' : 'Follow'}
+                                    </button>
+                                ` : ''}
+                            </div>
+                        `;
+                    });
+                    $('#followersList').html(html);
+                } else {
+                    $('#followersList').html('<div class="no-followers">No followers yet</div>');
+                }
+            },
+            error: function() {
+                $('#followersList').html('<div class="no-followers">Error loading followers</div>');
+            }
+        });
+    }
+
+    // Load following
+    function loadFollowing() {
+        $('#followersList').html('<div style="text-align: center; padding: 20px;"><i class="fas fa-spinner fa-spin"></i> Loading...</div>');
+        
+        $.ajax({
+            url: `/profile/{{ profile_user.username }}/following/`,
+            type: 'GET',
+            success: function(data) {
+                if (data.following && data.following.length > 0) {
+                    let html = '';
+                    data.following.forEach(function(user) {
+                        html += `
+                            <div class="follower-item">
+                                <a href="/profile/${user.username}/">
+                                    <img src="${user.avatar}" class="follower-avatar" alt="${user.username}">
+                                </a>
+                                <div class="follower-info">
+                                    <a href="/profile/${user.username}/" class="follower-username">${user.username}</a>
+                                    <div class="follower-bio">${user.bio || ''}</div>
+                                </div>
+                                ${!user.is_self ? `
+                                    <button class="follower-follow-btn ${user.is_following ? 'following' : 'follow'}" 
+                                            data-username="${user.username}">
+                                        ${user.is_following ? 'Following' : 'Follow'}
+                                    </button>
+                                ` : ''}
+                            </div>
+                        `;
+                    });
+                    $('#followersList').html(html);
+                } else {
+                    $('#followersList').html('<div class="no-followers">Not following anyone yet</div>');
+                }
+            },
+            error: function() {
+                $('#followersList').html('<div class="no-followers">Error loading following</div>');
+            }
+        });
+    }
+
+    // Follow/Unfollow from modal
+    $(document).on('click', '.follower-follow-btn', function() {
+        const btn = $(this);
+        const username = btn.data('username');
+        
+        $.ajax({
+            url: `/follow/${username}/`,
+            type: 'GET',
+            success: function(data) {
+                if (data.following) {
+                    btn.text('Following');
+                    btn.removeClass('follow').addClass('following');
+                } else {
+                    btn.text('Follow');
+                    btn.removeClass('following').addClass('follow');
+                }
+                
+                // Update followers count
+                $('#followersCount').text(data.followers_count);
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

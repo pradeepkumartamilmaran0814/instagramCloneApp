@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Post - Instagram Clone{% endblock %}
+
+{% block extra_css %}
+<style>
+    .upload-container {
+        max-width: 600px;
+        margin: 40px auto;
+        background-color: white;
+        border: 1px solid #dbdbdb;
+        border-radius: 8px;
+        padding: 30px;
+    }
+
+    .upload-title {
+        font-size: 24px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 8px;
+        font-size: 14px;
+    }
+
+    .file-input-wrapper {
+        position: relative;
+        overflow: hidden;
+        display: inline-block;
+        width: 100%;
+    }
+
+    .file-input-wrapper input[type=file] {
+        position: absolute;
+        left: -9999px;
+    }
+
+    .file-input-label {
+        display: block;
+        padding: 40px;
+        border: 2px dashed #dbdbdb;
+        border-radius: 8px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+        background-color: #fafafa;
+    }
+
+    .file-input-label:hover {
+        border-color: #0095f6;
+        background-color: #f0f8ff;
+    }
+
+    .file-input-label i {
+        font-size: 48px;
+        color: #8e8e8e;
+        margin-bottom: 10px;
+    }
+
+    .file-name {
+        margin-top: 10px;
+        font-size: 14px;
+        color: #0095f6;
+    }
+
+    .image-preview {
+        max-width: 100%;
+        margin-top: 15px;
+        border-radius: 8px;
+        display: none;
+    }
+
+    .form-textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #dbdbdb;
+        border-radius: 8px;
+        font-size: 14px;
+        font-family: inherit;
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    .form-textarea:focus {
+        outline: none;
+        border-color: #0095f6;
+    }
+
+    .btn-upload {
+        width: 100%;
+        padding: 12px;
+        background-color: #0095f6;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 16px;
+        transition: background-color 0.2s;
+    }
+
+    .btn-upload:hover {
+        background-color: #1877f2;
+    }
+
+    .btn-upload:disabled {
+        background-color: #b2dffc;
+        cursor: not-allowed;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="upload-container">
+    <h2 class="upload-title">Create New Post</h2>
+    
+    <form method="post" enctype="multipart/form-data" id="uploadForm">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label class="form-label">Select Photo</label>
+            <div class="file-input-wrapper">
+                <input type="file" name="file" id="fileInput" accept="image/*" required>
+                <label for="fileInput" class="file-input-label">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <div id="uploadText">Click to select a photo</div>
+                    <div class="file-name" id="fileName"></div>
+                </label>
+            </div>
+            <img id="imagePreview" class="image-preview" alt="Preview">
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label" for="caption">Caption</label>
+            <textarea name="caption" id="caption" class="form-textarea" 
+                      placeholder="Write a caption..."></textarea>
+        </div>
+        
+        <button type="submit" class="btn-upload" id="submitBtn" disabled>
+            <span id="btnText">Share Post</span>
+        </button>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    const fileInput = $('#fileInput');
+    const imagePreview = $('#imagePreview');
+    const fileName = $('#fileName');
+    const submitBtn = $('#submitBtn');
+    const btnText = $('#btnText');
+
+    fileInput.change(function() {
+        const file = this.files[0];
+        if (file) {
+            fileName.text(file.name);
+            submitBtn.prop('disabled', false);
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                imagePreview.attr('src', e.target.result);
+                imagePreview.show();
+            };
+            reader.readAsDataURL(file);
+        } else {
+            fileName.text('');
+            imagePreview.hide();
+            submitBtn.prop('disabled', true);
+        }
+    });
+
+    $('#uploadForm').submit(function() {
+        submitBtn.prop('disabled', true);
+        btnText.html('<i class="fas fa-spinner fa-spin"></i> Uploading...');
+    });
+});
+</script>
+{% endblock %}

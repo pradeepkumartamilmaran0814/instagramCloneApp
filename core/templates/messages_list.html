@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}Messages - Instagram Clone{% endblock %}
+
+{% block extra_css %}
+<style>
+    .messages-container {
+        max-width: 935px;
+        margin: 0 auto;
+        background-color: white;
+        border: 1px solid #dbdbdb;
+        border-radius: 8px;
+        min-height: 500px;
+    }
+
+    .messages-header {
+        padding: 20px;
+        border-bottom: 1px solid #dbdbdb;
+        text-align: center;
+        font-weight: 600;
+        font-size: 18px;
+    }
+
+    .conversation-item {
+        display: flex;
+        align-items: center;
+        padding: 12px 20px;
+        border-bottom: 1px solid #efefef;
+        text-decoration: none;
+        color: #262626;
+        transition: background-color 0.2s;
+    }
+
+    .conversation-item:hover {
+        background-color: #fafafa;
+    }
+
+    .conversation-avatar {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        margin-right: 16px;
+        object-fit: cover;
+        background-color: #fafafa;
+    }
+
+    .conversation-info {
+        flex: 1;
+    }
+
+    .conversation-username {
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 4px;
+    }
+
+    .conversation-preview {
+        color: #8e8e8e;
+        font-size: 14px;
+    }
+
+    .no-conversations {
+        text-align: center;
+        padding: 80px 20px;
+        color: #8e8e8e;
+    }
+
+    .no-conversations i {
+        font-size: 64px;
+        margin-bottom: 20px;
+        display: block;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="messages-container">
+    <div class="messages-header">Messages</div>
+    
+    {% if conversations %}
+        {% for conversation in conversations %}
+        <a href="{% url 'chat' conversation.username %}" class="conversation-item">
+            <img src="{% if conversation.profile.profile_picture %}{{ conversation.profile.profile_picture.url }}{% else %}/media/profiles/default.jpg{% endif %}" 
+                 alt="{{ conversation.username }}" class="conversation-avatar">
+            <div class="conversation-info">
+                <div class="conversation-username">{{ conversation.username }}</div>
+                <div class="conversation-preview">Click to view conversation</div>
+            </div>
+        </a>
+        {% endfor %}
+    {% else %}
+        <div class="no-conversations">
+            <i class="far fa-paper-plane"></i>
+            <h3>No Messages Yet</h3>
+            <p>Start a conversation by visiting a user's profile</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

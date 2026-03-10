@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign up • Instagram{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background-color: #fafafa;
+    }
+
+    .auth-container {
+        max-width: 350px;
+        margin: 32px auto 0;
+    }
+
+    .auth-box {
+        background-color: #fff;
+        border: 1px solid #dbdbdb;
+        padding: 40px 40px 44px;
+        margin-bottom: 10px;
+    }
+
+    .auth-logo {
+        font-family: 'Billabong', 'Brush Script MT', cursive;
+        font-size: 51px;
+        text-align: center;
+        margin-bottom: 12px;
+        color: #262626;
+    }
+
+    .auth-subtitle {
+        color: #8e8e8e;
+        font-size: 17px;
+        font-weight: 600;
+        text-align: center;
+        margin-bottom: 20px;
+        line-height: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 6px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 9px 0 7px 8px;
+        border: 1px solid #dbdbdb;
+        border-radius: 3px;
+        background-color: #fafafa;
+        font-size: 12px;
+        line-height: 16px;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #a8a8a8;
+        background-color: #fff;
+    }
+
+    .btn-signup {
+        width: 100%;
+        padding: 7px 16px;
+        background-color: #0095f6;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 14px;
+        font-size: 14px;
+    }
+
+    .btn-signup:hover {
+        background-color: #1877f2;
+    }
+
+    .btn-signup:active {
+        opacity: 0.7;
+    }
+
+    .login-link {
+        background-color: #fff;
+        border: 1px solid #dbdbdb;
+        padding: 24px 40px;
+        text-align: center;
+        font-size: 14px;
+    }
+
+    .login-link a {
+        color: #0095f6;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .login-link a:hover {
+        text-decoration: underline;
+    }
+
+    .errorlist {
+        list-style: none;
+        color: #ed4956;
+        font-size: 12px;
+        margin: 5px 0;
+    }
+
+    .terms {
+        color: #8e8e8e;
+        font-size: 12px;
+        text-align: center;
+        margin-top: 16px;
+        line-height: 16px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-box">
+        <h1 class="auth-logo">Instagram</h1>
+        <p class="auth-subtitle">Sign up to see photos and videos from your friends.</p>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                {{ form.username }}
+                {% if form.username.errors %}
+                    <ul class="errorlist">
+                        {% for error in form.username.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                {{ form.email }}
+                {% if form.email.errors %}
+                    <ul class="errorlist">
+                        {% for error in form.email.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                {{ form.password1 }}
+                {% if form.password1.errors %}
+                    <ul class="errorlist">
+                        {% for error in form.password1.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                {{ form.password2 }}
+                {% if form.password2.errors %}
+                    <ul class="errorlist">
+                        {% for error in form.password2.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+            <button type="submit" class="btn-signup">Sign up</button>
+            <p class="terms">By signing up, you agree to our Terms, Data Policy and Cookies Policy.</p>
+        </form>
+    </div>
+    <div class="login-link">
+        Have an account? <a href="{% url 'login' %}">Log in</a>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('.form-control').forEach(input => {
+        if (input.name === 'username') input.placeholder = 'Username';
+        if (input.name === 'email') input.placeholder = 'Email';
+        if (input.name === 'password1') input.placeholder = 'Password';
+        if (input.name === 'password2') input.placeholder = 'Confirm Password';
+    });
+</script>
+{% endblock %}

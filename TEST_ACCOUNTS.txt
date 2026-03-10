@@ -1,0 +1,158 @@
+╔════════════════════════════════════════════════════════════════╗
+║                                                                ║
+║                    TEST ACCOUNTS CREATED                       ║
+║                    (11 Users Total)                            ║
+║                                                                ║
+╚════════════════════════════════════════════════════════════════╝
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🔐 ADMIN ACCOUNT:
+
+   Username: admin
+   Password: admin123
+   Access:   http://127.0.0.1:8000/admin/
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+👥 TEST USER ACCOUNTS (10 users):
+
+1. John Doe
+   Username: john_doe
+   Password: test123
+   Bio: Photography enthusiast 📸
+   Avatar: Blue gradient
+
+2. Jane Smith
+   Username: jane_smith
+   Password: test123
+   Bio: Travel blogger ✈️
+   Avatar: Pink gradient
+
+3. Mike Wilson
+   Username: mike_wilson
+   Password: test123
+   Bio: Food lover 🍕
+   Avatar: Green gradient
+
+4. Sarah Jones
+   Username: sarah_jones
+   Password: test123
+   Bio: Fitness coach 💪
+   Avatar: Orange gradient
+
+5. Alex Brown
+   Username: alex_brown
+   Password: test123
+   Bio: Software developer 💻
+   Avatar: Deep Purple gradient
+
+6. Emma Davis
+   Username: emma_davis
+   Password: test123
+   Bio: Fashion designer 👗
+   Avatar: Red gradient
+
+7. Chris Martin
+   Username: chris_martin
+   Password: test123
+   Bio: Music producer 🎵
+   Avatar: Cyan gradient
+
+8. Lisa Anderson
+   Username: lisa_anderson
+   Password: test123
+   Bio: Yoga instructor 🧘
+   Avatar: Light Green gradient
+
+9. David Lee
+   Username: david_lee
+   Password: test123
+   Bio: Chef & food critic 🍳
+   Avatar: Deep Orange gradient
+
+10. Sophia Taylor
+    Username: sophia_taylor
+    Password: test123
+    Bio: Artist & painter 🎨
+    Avatar: Purple gradient
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🔍 HOW TO SEE USERS IN UI:
+
+Method 1: SEARCH (Easiest!)
+   1. Login to any account
+   2. Click search icon (🔍) in navbar
+   3. Type username (e.g., "alex" or "emma")
+   4. Users appear instantly!
+
+Method 2: DIRECT PROFILE LINKS
+   • http://127.0.0.1:8000/profile/john_doe/
+   • http://127.0.0.1:8000/profile/jane_smith/
+   • http://127.0.0.1:8000/profile/alex_brown/
+   • http://127.0.0.1:8000/profile/emma_davis/
+   • http://127.0.0.1:8000/profile/chris_martin/
+   • (and so on...)
+
+Method 3: SUGGESTIONS SIDEBAR
+   1. Go to feed page
+   2. Look at right sidebar
+   3. See "Suggestions For You"
+   4. Users you're not following appear
+
+Method 4: STORIES SECTION
+   1. Login as any user
+   2. Upload a story
+   3. Their story appears at top of feed
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🎯 HOW TO TEST:
+
+1. Login with different accounts in different browsers/incognito windows
+2. Upload posts from each account
+3. Follow users from different accounts
+4. Like and comment on posts
+5. Send messages between users
+6. Search for users
+7. Edit profiles
+8. Upload stories
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+💡 TESTING SCENARIOS:
+
+Scenario 1: Social Interaction
+   • Login as john_doe
+   • Follow alex_brown and emma_davis
+   • Upload a post
+   • Like and comment on other posts
+
+Scenario 2: Messaging
+   • Login as chris_martin
+   • Go to lisa_anderson's profile
+   • Click "Message" button
+   • Send a message
+   • Login as lisa_anderson to see the message
+
+Scenario 3: Profile Management
+   • Login as any user
+   • Click profile icon
+   • Click "Edit Profile"
+   • Upload profile picture
+   • Update bio
+   • Save changes
+
+Scenario 4: Stories Feature
+   • Login as david_lee
+   • Go to upload story page
+   • Upload an image
+   • Login as another user
+   • See david_lee's story at top of feed
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Note: All test accounts use the same password: test123
+      (except admin which uses: admin123)
+
